@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>오늘 뭐 먹지?</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        color-scheme: dark;
+      }
+
+      body {
+        display: grid;
+        min-height: 100vh;
+        min-height: 100svh;
+        margin: 0;
+        padding: 24px 16px;
+        place-items: center;
+        background: #0c0d10;
+        color: #f4f1ed;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+
+      .menu-card {
+        display: flex;
+        width: min(440px, 100%);
+        aspect-ratio: 1;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(24px, 7vw, 32px);
+        padding: clamp(24px, 8vw, 36px);
+        border: 1px solid #292b31;
+        border-radius: 28px;
+        background: #191a1f;
+        box-shadow: 0 24px 64px rgb(0 0 0 / 45%);
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 8vw, 2.5rem);
+        letter-spacing: -0.06em;
+      }
+
+      .menu-display {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        color: #ff9d45;
+        font-size: clamp(1.75rem, 8vw, 2.25rem);
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+      }
+
+      .menu-emoji {
+        font-size: clamp(4rem, 22vw, 7rem);
+        line-height: 1;
+      }
+
+      button {
+        max-width: 100%;
+        padding: 15px 26px;
+        border: 1px solid #ff9d45;
+        border-radius: 14px;
+        background: #ff9d45;
+        color: #21150b;
+        font: inherit;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          background-color 140ms ease,
+          transform 140ms ease,
+          box-shadow 140ms ease;
+      }
+
+      button:hover {
+        background: #ffad60;
+        box-shadow: 0 6px 20px rgb(255 157 69 / 20%);
+      }
+
+      button:active:not(:disabled) {
+        transform: translateY(2px) scale(0.98);
+      }
+
+      button:focus-visible {
+        outline: 3px solid #ffd0a3;
+        outline-offset: 3px;
+      }
+
+      button:disabled {
+        cursor: wait;
+        opacity: 0.75;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        button {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="menu-card">
+      <h1>오늘 뭐 먹지?</h1>
+      <div class="menu-display" id="menu-display" aria-live="polite">
+        <span class="menu-emoji" id="menu-emoji" aria-hidden="true"></span>
+        <span id="menu-name">버튼을 눌러주세요!</span>
+      </div>
+      <button type="button" id="recommend-button">메뉴 추천받기</button>
+    </main>
+    <script>
+      const menus = [
+        { emoji: "🥘", name: "제육볶음" },
+        { emoji: "🍛", name: "왕돈까스" },
+        { emoji: "🍲", name: "국밥" },
+        { emoji: "🍗", name: "치킨" },
+        { emoji: "🥓", name: "삼겹살" },
+        { emoji: "🍜", name: "짜장면과 탕수육" },
+        { emoji: "🌶️", name: "짬뽕" },
+        { emoji: "🍔", name: "햄버거 세트" },
+        { emoji: "🍕", name: "피자" },
+        { emoji: "🥘", name: "김치찌개" },
+        { emoji: "🍲", name: "부대찌개" },
+        { emoji: "🍢", name: "떡볶이와 튀김" },
+        { emoji: "🍜", name: "라멘" },
+        { emoji: "🥣", name: "마라탕" },
+        { emoji: "🥩", name: "소고기덮밥" },
+        { emoji: "🍚", name: "치킨마요 덮밥" },
+        { emoji: "🍖", name: "뼈해장국" },
+        { emoji: "🍲", name: "갈비탕" },
+        { emoji: "🍣", name: "초밥" },
+        { emoji: "🥬", name: "보쌈과 족발" },
+        { emoji: "🍗", name: "닭갈비" },
+        { emoji: "🥗", name: "육회비빔밥" },
+        { emoji: "🍤", name: "알밥과 우동" },
+        { emoji: "🍱", name: "불고기 백반" },
+        { emoji: "🍙", name: "편의점 컵라면과 삼각김밥" },
+      ];
+
+      const menuEmoji = document.querySelector("#menu-emoji");
+      const menuName = document.querySelector("#menu-name");
+      const recommendButton = document.querySelector("#recommend-button");
+
+      const displayMenu = (menu) => {
+        menuEmoji.textContent = menu.emoji;
+        menuName.textContent = menu.name;
+      };
+
+      recommendButton.addEventListener("click", () => {
+        const selectedMenu = menus[Math.floor(Math.random() * menus.length)];
+        recommendButton.disabled = true;
+        menuName.setAttribute("aria-busy", "true");
+
+        const roulette = window.setInterval(() => {
+          const randomMenu = menus[Math.floor(Math.random() * menus.length)];
+          displayMenu(randomMenu);
+        }, 80);
+
+        window.setTimeout(() => {
+          window.clearInterval(roulette);
+          displayMenu(selectedMenu);
+          menuName.setAttribute("aria-busy", "false");
+          recommendButton.disabled = false;
+        }, 800);
+      });
+    </script>
+  </body>
+</html>
